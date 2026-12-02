@@ -37,7 +37,7 @@ class OopsVar(Task):
     """Run the OOPS 3D-Var on the merged upper-air ECMA ODB.
 
     The background is the BlendSur output. The analysis ``ICMSHOOPS+0000`` and
-    the updated ``VARBC.cycle`` are archived to ``<da.scratch>/upper_air/oopsvar``.
+    the updated ``VARBC.cycle`` are archived to ``<dadir>/upper_air/oopsvar``.
     """
 
     def __init__(self, config):
@@ -49,9 +49,9 @@ class OopsVar(Task):
         """
         Task.__init__(self, config, __class__.__name__)
         self.basetime = as_datetime(config["general.times.basetime"])
-        self.da_scratch = config["da.scratch"]
-        self.varbc_init_dir = config.get("da.varbc_init_dir", "")
-        self.rttov_coef_dir = config["da.rttov_coef_dir"]
+        self.da_dir = self.platform.get_system_value("dadir")
+        self.varbc_init_dir = config.get("platform.varbc_init_dir", "")
+        self.rttov_coef_dir = config["platform.rttov_coefdir"]
         self.bgcycle = config.get("da.bgcycle", "")
         self.obs = Observations(config, da_stream="upper_air")
         self.nlgen = NamelistGenerator(config, "oovar")
@@ -60,16 +60,14 @@ class OopsVar(Task):
     def execute(self):
         """Run OOVAR and archive the analysis and VarBC coefficients."""
         (yyyy, mm, dd, hh) = split_date(self.basetime)
-        da_scratch = self.platform.substitute(self.da_scratch)
-        odb_dir = os.path.join(da_scratch, self.obs.family, "odbmerge")
-        out_dir = os.path.join(da_scratch, self.obs.family, "oopsvar")
+        odb_dir = os.path.join(self.da_dir, self.obs.family, "odbmerge")
+        out_dir = os.path.join(self.da_dir, self.obs.family, "oopsvar")
         nproc = int(os.environ.get("NPROC", self.obs.nbpool))
 
-        oovar = self.get_binary("ifs4dvar.DP")
-        bindir = os.path.dirname(oovar)
-        self.fmanager.input(oovar, "ifs4dvar.DP")
+        self.oovar = self.get_binary("ifs4dvar.DP")
         for tool in ["create_ioassign", "ioassign"]:
-            self.fmanager.input(os.path.join(bindir, tool), tool)
+            binpath = self.get_binary(tool)
+            self.fmanager.input(binpath, tool, provider_id="symlink")
 
         # --- static input data ---
         input_definition = ConfigPaths.path_from_subpath(
@@ -82,7 +80,7 @@ class OopsVar(Task):
 
         # --- background: the blended surface analysis ---
         background = os.path.join(
-            da_scratch, "surface", "blendsur", "ICMSHANAL+0000_updated_surface"
+            self.da_dir, "surface", "blendsur", "ICMSHANAL+0000_updated_surface"
         )
         # OOVAR writes the analysis into a copy of the background
         self.fmanager.input(background, "ICMSHOOPS+0000", provider_id="copy")
@@ -176,7 +174,7 @@ class OopsVar(Task):
         # --- run OOVAR ---
         with open("oops.log", "a") as oops_log:
             BatchJob(rte, wrapper=self.platform.substitute(self.wrapper)).run(
-                "./ifs4dvar.DP oops.json", logfile=oops_log
+                f"{self.oovar} oops.json", logfile=oops_log
             )
 
         analysis = "ICMSHOOPS+0000"
@@ -207,7 +205,7 @@ class OopsVar(Task):
         candidates = [
             os.path.join(
                 self.platform.substitute(
-                    self.da_scratch, basetime=previous, validtime=previous
+                    self.da_dir, basetime=previous, validtime=previous
                 ),
                 self.obs.family,
                 "oopsvar",
