@@ -8,6 +8,9 @@
   obs_dir = "/scratch/sis/da/obs/@YYYY@/@MM@/@DD@"
   varbc_init_dir = "/perm/sis/da/varbc_init"
   #da_const_dir = "/perm/sis/da/const"
+  # ACCORD rtcoef_rttov13/coef lacks 9 coefs listed in oopsvar.json
+  rttov_coefdir = "@IAL_DATA_DIR@/rtcoef/rttov"
+  ial_config_dir = "/perm/sis/repositories/IAL-config"
 
 [da]
   bgcycle = "2025020900"

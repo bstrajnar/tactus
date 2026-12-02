@@ -16,6 +16,7 @@
   flake_dir = "@STATIC_DATA@/climate/PGD"
   global_sfcdir = "@STATIC_DATA@/climate_fields_mir/climate.v020_MIR_orog/@RESOLUTION@km/@MM@"
   host = "atos_bologna"
+  ial_data_dir = "/ec/project/accord/IAL-data/data"
   install_dir = "/ec/project/accord/IAL/@CYCLE@"
   install_dir_CY49t2 = "/perm/deployde330/github-actions/install"
   lai_dir = "@CLIMDATA@/ECOCLIMAP-SG/LAI_SAT"

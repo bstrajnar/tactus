@@ -182,6 +182,14 @@
     "varbc_init_dir": {
       "description": "VARBC.cycle_<HH> files used by OopsVar when the previous day has no VarBC.",
       "type": "string"
+    },
+    "ial_data_dir": {
+      "description": "data/ directory of a checkout of the IAL-data repository (rrtm, observation constants, emissivity atlases, RTTOV coefficients).",
+      "type": "string"
+    },
+    "ial_config_dir": {
+      "description": "Checkout of the IAL-config repository (analyse.isba, IASI channel namelists).",
+      "type": "string"
     }
   }
 }

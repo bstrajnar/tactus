@@ -7,11 +7,16 @@
       "Const.Clim.sfx": "Const.Clim@MM@15.sfx"
     }
   },
-  "canari_const": {
-    "path": "@DA_CONST_DIR@",
+  "isba_oi_coefficients": {
+    "path": "@IAL_CONFIG_DIR@",
     "files": {
-      "fort.61": "POLYNOMES_ISBA",
-      "amv_p_and_tracking_error": "amv_p_and_tracking_error"
+      "fort.61": "analyse.isba"
+    }
+  },
+  "amv_error": {
+    "path": "@IAL_DATA_DIR@/observations",
+    "files": {
+      "amv_p_and_tracking_error": "amv_error"
     }
   },
   "ecoclimap": {
